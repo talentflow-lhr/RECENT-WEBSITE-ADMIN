@@ -428,6 +428,18 @@ export default function Dashboard({
     },
   };
 
+  const hearAboutData = [
+      { source: 'Facebook', count: 1840, percentage: 92 },
+      { source: 'Instagram', count: 1420, percentage: 71 },
+      { source: 'LinkedIn', count: 980, percentage: 49 },
+      { source: 'Job Board/Website', count: 860, percentage: 43 },
+      { source: 'Google Search', count: 740, percentage: 37 },
+      { source: 'Friend/Referral', count: 620, percentage: 31 },
+      { source: 'Advertisement', count: 440, percentage: 22 },
+      { source: 'Walk-in', count: 280, percentage: 14 },
+      { source: 'Other', count: 160, percentage: 8 },
+      ];
+  
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
@@ -462,6 +474,8 @@ export default function Dashboard({
           </div>
         ))}
       </div>
+
+      
 
       {/* Charts Section */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -591,6 +605,50 @@ export default function Dashboard({
               ))}
             </div>
           </div>
+        </div>
+      </div>
+  
+      {/* How Did They Hear About Landbase */}
+      <div className={`${darkMode ? "bg-gray-800 border-gray-700" : "bg-white border-gray-200"} rounded-2xl shadow-sm p-6 border`}>
+        <div className="flex items-center justify-between mb-5">
+          <div>
+            <h3 className={`text-lg font-bold ${darkMode ? "text-white" : "text-gray-900"}`}>
+              How Did They Hear About Landbase
+            </h3>
+            <p className={`text-xs mt-0.5 ${darkMode ? "text-gray-400" : "text-gray-500"}`}>
+              User acquisition channels 
+            </p>
+          </div>
+          <span
+            className="text-xs font-semibold px-3 py-1 rounded-full"
+            style={{ backgroundColor: darkMode ? "#064E3B" : "#D1FAE5", color: "#059669" }}
+            >
+            {hearAboutData.reduce((s, d) => s + d.count, 0).toLocaleString()} total
+          </span>
+        </div>
+        <div className="space-y-3">
+          {hearAboutData.map((item, i) => (
+      <div key={i} className="flex items-center gap-3">
+        <span className={`text-sm w-36 shrink-0 ${darkMode ? "text-gray-300" : "text-gray-700"}`}>
+          {item.source}
+        </span>
+        <div className={`flex-1 h-6 ${darkMode ? "bg-gray-700" : "bg-gray-100"} rounded-full overflow-hidden`}>
+          <div
+            className="h-full rounded-full flex items-center justify-end pr-2 transition-all duration-500"
+            style={{
+              width: `${item.percentage}%`,
+              minWidth: "2rem",
+              backgroundColor: i % 2 === 0 ? "#FFA500" : "#FFD700",
+            }}
+          >
+            <span className="text-xs font-bold text-white drop-shadow">{item.percentage}%</span>
+          </div>
+        </div>
+        <span className={`text-sm font-semibold w-16 text-right ${darkMode ? "text-gray-200" : "text-gray-800"}`}>
+          {item.count.toLocaleString()}
+        </span>
+      </div>
+    ))}
         </div>
       </div>
 
