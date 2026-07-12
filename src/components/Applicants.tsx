@@ -38,6 +38,7 @@ interface Applicant {
   certifications: string[];
   experience: string[];
   salary_offer: string;
+  is_link_sent: boolean; // added this
 }
 
 export default function Applicants({
@@ -98,6 +99,7 @@ export default function Applicants({
         application_rejected_reason,
         application_interview_schedule,
         application_salary_offer,
+        is_link_sent,
         t_applicant(
           applicant_id,
           app_first_name,
@@ -154,6 +156,7 @@ export default function Applicants({
       salary_range: row.t_job_positions?.job_salary_range || "",
       resume_url: row.t_resume?.res_pdf_link || "",
       salary_offer: row.application_salary_offer || "",
+        is_link_sent: row.is_link_sent || false,
       skills: (row.t_resume?.t_resume_skills || []).map(
         (s: any) => s.rs_skill_name,
       ),
@@ -236,6 +239,30 @@ export default function Applicants({
     );
     setIsEditing(false);
   };
+
+  const handleSendOffer = async () => {
+    if (!selectedApplicant) return;
+
+    const { error: updateError } = await supabase
+      .from("t_applications")
+      .update({ is_link_sent: true })
+      .eq("application_id", selectedApplicant.application_id);
+
+    if (updateError) {
+      alert("Failed to send offer.");
+      return;
+    }
+
+    const updated = { ...selectedApplicant, is_link_sent: true };
+    setSelectedApplicant(updated);
+    setApplicants((prev) =>
+      prev.map((a) =>
+        a.application_id === selectedApplicant.application_id ? updated : a,
+      ),
+    );
+    alert("Offer sent to applicant.");
+  };
+  
 
   const formatJoId = (joId: number) =>
     joId ? `JO-${String(joId).padStart(5, "0")}` : "—";
@@ -1163,22 +1190,27 @@ export default function Applicants({
             >
               <div className="relative group">
                 <button
+                  onClick={handleSendOffer}
                   disabled={
-                    selectedApplicant.application_current_status !== "Accepted"
+                    selectedApplicant.application_current_status !== "Accepted" ||
+                    selectedApplicant.is_link_sent === true
                   }
                   className={`flex items-center space-x-2 px-4 py-2 rounded-lg transition-colors ${
-                    selectedApplicant.application_current_status === "Accepted"
+                    selectedApplicant.application_current_status === "Accepted" &&
+                    !selectedApplicant.is_link_sent
                       ? "bg-blue-600 hover:bg-blue-700 text-white cursor-pointer"
                       : "bg-gray-300 text-gray-500 cursor-not-allowed"
                   }`}
                 >
                   <Send className="w-4 h-4" />
-                  <span>Send Offer</span>
+                  <span>{selectedApplicant.is_link_sent ? "Offer Sent" : "Send Offer"}</span>
                 </button>
-                {selectedApplicant.application_current_status !==
-                  "Accepted" && (
+                {(selectedApplicant.application_current_status !== "Accepted" ||
+                  selectedApplicant.is_link_sent) && (
                   <div className="absolute bottom-full left-0 mb-2 hidden group-hover:block w-48 bg-gray-900 text-white text-xs rounded-lg py-2 px-3 shadow-lg">
-                    Applicant must be accepted first
+                    {selectedApplicant.is_link_sent
+                      ? "Offer already sent to applicant"
+                      : "Applicant must be accepted first"}
                   </div>
                 )}
               </div>
