@@ -143,13 +143,56 @@ export default function ManageUsers({ darkMode = false }) {
   const handleDelete = async (employee_id: number) => {
     if (!confirm("Are you sure you want to delete this user?")) return;
 
+    // Check if this employee created any job orders
+    const { data: createdOrders, error: createdError } = await supabase
+      .from("t_job_orders")
+      .select("jo_id")
+      .eq("jo_created_by", employee_id);
+
+    if (createdError) {
+      alert("Failed to check user's job orders. Please try again.");
+      return;
+    }
+
+    if (createdOrders && createdOrders.length > 0) {
+      alert(
+        `This user cannot be deleted because they created ${createdOrders.length} job order(s). Please reassign those job orders first, or set this user to Inactive instead.`,
+      );
+      return;
+    }
+
+    // Check if this employee is assigned to any job orders
+    const { data: assignedOrders, error: assignedError } = await supabase
+      .from("t_jo_employees")
+      .select("jo_id")
+      .eq("employee_id", employee_id);
+
+    if (assignedError) {
+      alert("Failed to check user's job order assignments. Please try again.");
+      return;
+    }
+
+    if (assignedOrders && assignedOrders.length > 0) {
+      alert(
+        `This user cannot be deleted because they are assigned to ${assignedOrders.length} job order(s). Please unassign them first, or set this user to Inactive instead.`,
+      );
+      return;
+    }
+
+    // Safe to delete: remove admin account first (if any), then the employee
+    await supabase
+      .from("t_admin_account")
+      .delete()
+      .eq("employee_id", employee_id);
+
     const { error: dbError } = await supabase
       .from("t_employee")
       .delete()
       .eq("employee_id", employee_id);
 
     if (dbError) {
-      alert("Failed to delete user.");
+      console.error("Delete failed:", dbError);
+      alert(`Failed to delete user: ${dbError.message}`);
       return;
     }
 
